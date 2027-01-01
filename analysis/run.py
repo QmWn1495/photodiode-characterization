@@ -6,26 +6,26 @@ fc = [5, 15, 40, 120]
 rates = [50, 100, 200, 500]
 
 fig, ax = plt.subplots(2, 2, figsize=(12, 8))
-validation = []
+validate = []
 
 for f in fc:
     x, y = np.loadtxt(f"data/spice_ac{f}.txt",
-                      usecols=(0, -1)).T
-    y = y + 20
+                      usecols=(0, 1)).T
+    y+=20
     measured = 10**np.interp(-3.0103, y[::-1],
                              np.log10(x[::-1]))
     ax[0,0].semilogx(x, y, label=f"{f} Hz")
 
     t, volts = np.loadtxt(f"data/spice_transient{f}.txt",
-                      usecols=(0, -1)).T
+                      usecols=(0, 1)).T
     measured_ts = t[(t >= 0.1) & (volts >= 0.6705)][0] - 0.1
     expected_ts = -np.log(0.02)/(2*np.pi*f)
-    validation.append([f, measured, expected_ts, measured_ts])
+    validate.append([f, measured, expected_ts, measured_ts])
     print(f"Target: {f} Hz | Measured: {measured:.3f} Hz | Settling: {measured_ts*1000:.2f} ms")
     ax[0,1].plot(t, volts, label=f"{f} Hz")
 
-np.savetxt("data/validation.csv", validation, delimiter=",",
-    header="expected_fc,measured_fc,expected_ts,measured_ts",
+np.savetxt("data/validate.csv", validate, delimiter=",",
+    header="expected_freq,measured_freq,expected_time,measured_time",
     comments="")
 
 
@@ -39,7 +39,7 @@ p = np.select([time<2, time<4, time<6, time<9],
 def adc(v):
     return np.round(np.clip(v, 0, 1.2)*4095/1.2)*1.2/4095
 
-def lowpass(v, f):
+def low_pass(v, f):
     a = np.exp(-2*np.pi*f/fs)
     return lfilter([1-a], [1, -a], v, zi=[a*v[0]])[0]
 
@@ -47,7 +47,7 @@ def sensor(p, rng):
     return 0.025 + 0.046575*(p+rng.normal(0,.5,np.shape(p)))
 
 c = np.array([2, 5, 8, 12, 16, 19])
-rng = np.random.default_rng(99)
+rng = np.random.default_rng(42)
 cv = adc(sensor(np.tile(c, (1000,1)), rng)).mean(axis=0)
 gain, offset = np.polyfit(c, cv, 1)
 
@@ -61,7 +61,7 @@ for f in fc:
             rng = np.random.default_rng(seed)
             v = sensor(p, rng) + .046575*.25*np.sin(120*np.pi*time)
             step = fs//rate
-            filtered = lowpass(v, f)[::step]
+            filtered = low_pass(v, f)[::step]
             assert np.all((filtered >= 0) & (filtered <= 1.2))
             q = adc(filtered)
             est = (q-offset)/gain
