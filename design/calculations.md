@@ -1,0 +1,25 @@
+# Calculations
+
+## Feedback resistance
+Iph = RP
+
+Imax = 0.45 * 20 * 10^-6 = 9uA
+
+Rf = 100kΩ
+
+Vmax = Imax * Rf = 0.9V
+(assume the ADC has 1.2V reference, so this is ok)
+
+## Transfer function
+
+The feedback impedance equation is:
+
+Zf(s) = Rf || 1/(s * Cf)
+
+Recall a||b =  HM(a,b)/2
+
+so Zf(s) = (Rf)/(1+s * Rf * Cf)
+
+Because of this, the cutoff frequency(fc) is:
+
+fc = 1/(2pi * Rf * Cf)
