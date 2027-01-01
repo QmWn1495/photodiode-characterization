@@ -9,13 +9,13 @@ fig, axs = plt.subplots(2,2, figsize=(10,8))
 validate = []
 
 for f in fc:
-    x,y = np.loadtxt(f'data/spice_ac_{f}.txt', usecols=(0,1).T)
+    x, y = np.loadtxt(f'data/spice_ac_{f}.txt', usecols=(0, 1)).T
 
     y+=20
     measured = 10**np.interp(-3.0103, y[::-1], np.log10(x[::-1]))
     axs[0,0].semilogx(x, y, label=f'{f} Hz')
 
-    t,v = np.loadtxt(f'data/spice_transient_{f}.txt', usecols=(0,1).T)
+    t, v = np.loadtxt(f'data/spice_transient_{f}.txt', usecols=(0, 1)).T    
     measured_ts = t[(t>=0.1)*(v>=0.6705)][0] - 0.1
     expected_ts = -np.log(0.02)/(2*np.pi*f)
     validate.append([f, measured, measured_ts, expected_ts])
@@ -61,7 +61,7 @@ for f in fc:
             est = (q-offset)/gain
             error = est-p[::step]
             rms_error = np.sqrt(np.mean(error**2))
-            noisemaker = np.std(est[t[::step]>=10])
+            noisemaker = np.std(est[time[::step]>=10])
             rows.append([f, rate, seed, rms_error, noisemaker])
 
             if (f,rate,seed) == (40,200,11):
@@ -74,3 +74,30 @@ np.savetxt("data/sweep.csv", rows, delimiter=",",
 
 
 
+linspace = np.linspace(0, 1.2, 10000)
+assert np.max(abs(adc(linspace)-linspace)) <= 1.2/8190 + 1e-12
+
+summary = rows.reshape(-1,3,5).mean(axis=1)[:,[0,1,3,4]]
+np.savetxt("data/summary.csv", summary, delimiter=",",
+           header="cutoff,rate,rmse,noise", comments="")
+
+for rate in rates:
+    s = summary[summary[:,1]==rate]
+    axs[1,1].plot(s[:,0], s[:,2], "o-", label=f"{rate} SPS")
+
+titles = ["Frequency response", "Step response",
+          "Optical power estimation", "Bandwidth trade-off"]
+labels = [("Frequency (Hz)", "Gain (dB)"),
+          ("Time (s)", "Voltage (V)"),
+          ("Time (s)", "Power (uW)"),
+          ("Cutoff (Hz)", "RMS Error (uW)")]
+
+for axis, title, (xl,yl) in zip(axs.flat,titles,labels):
+    axis.set(title=title, xlabel=xl, ylabel=yl)
+    axis.legend()
+    axis.grid(alpha=.25)
+
+plt.tight_layout()
+plt.savefig("figures/characterization.png", dpi=300)
+print(summary)
+plt.show()
