@@ -1,0 +1,12 @@
+.param RF=100k
+.param FC=40
+.param CF=39.79
+
+Iphoto inv 0 DC 4.5u AC 1u
++ PULSE(4.5u 6.75u 0.1 1u 1u 0.4 1)
+
+Eop out 0 0 inv 1e6
+Rf out inv {RF}
+Cf out inv {CF}
+
+.end
