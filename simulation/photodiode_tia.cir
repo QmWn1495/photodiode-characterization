@@ -1,6 +1,7 @@
+* Photodiode Circuit
 .param RF=100k
-.param FC=40
-.param CF=39.79
+.param FC=120
+.param CF={1/(6.283185307*RF*FC)}
 
 Iphoto inv 0 DC 4.5u AC 1u
 + PULSE(4.5u 6.75u 0.1 1u 1u 0.4 1)
