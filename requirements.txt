@@ -1,7 +1,13 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 numpy
 scipy
 matplotlib
 =======
 
 >>>>>>> c70e459 (Rename characteristics.txt to requirements.txt)
+=======
+numpy
+scipy
+matplotlib
+>>>>>>> 3fb9074 (Add numpy, scipy, and matplotlib to requirements)
