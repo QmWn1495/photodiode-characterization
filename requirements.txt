@@ -1,3 +1,7 @@
+<<<<<<< HEAD
 numpy
 scipy
 matplotlib
+=======
+
+>>>>>>> c70e459 (Rename characteristics.txt to requirements.txt)
