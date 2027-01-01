@@ -48,3 +48,29 @@ gain, offset = np.polyfit(c, cv, 1)
 
 
 
+rows = []
+
+for f in fc:
+    for rate in rates:
+        for seed in [7, 11, 13]:
+            rng = np.random.default_rng(seed)
+            v = sensor(p, rng) + 0.046575*.25*np.sin(120*np.pi*time)
+            step = fs//rate
+            filtered_stuff = low_pass(v,f)[::step]
+            q = adc(filtered_stuff)
+            est = (q-offset)/gain
+            error = est-p[::step]
+            rms_error = np.sqrt(np.mean(error**2))
+            noisemaker = np.std(est[t[::step]>=10])
+            rows.append([f, rate, seed, rms_error, noisemaker])
+
+            if (f,rate,seed) == (40,200,11):
+                axs[1,0].plot(time, p, label='truth')
+                axs[1,0].plot(time[::step], est, label='estimate')
+
+rows = np.array(rows)
+np.savetxt("data/sweep.csv", rows, delimiter=",",
+           header="cutoff,rate,seed,rmse,noise", comments="")
+
+
+
