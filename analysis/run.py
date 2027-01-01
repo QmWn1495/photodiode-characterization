@@ -22,3 +22,29 @@ for f in fc:
     axs[0,1].plot(t, v, label=f'{f} Hz')
 
 np.savetxt('data/validate.txt', validate, delimiter=',', header="expected_fc,measured_fc,expected_ts,measured_ts",comments='')
+
+
+
+
+fs = 4000
+time = np.arange(0, 12, 1/fs)
+
+p = np.select([time<2, time<4, time<6, time<9], [4,15,7,10+3*np.sin(3*np.pi*time)], default=12)
+
+def adc(v):
+    return np.round(np.clip(v,0,1.2)*4095/1.2)*1.2/4095
+
+def low_pass(v,f):
+    a=np.exp(-2*np.pi*f/fs)
+    return lfilter([1-a], [1,-a], v, zi=[a*v[0]])[0]
+
+def sensor(p, rng):
+    return 0.025 + 0.046575*(p+rng.normal(0,.5,np.shape(p)))
+
+c = np.array([2, 5, 8, 12, 16, 19])
+rng = np.random.default_rng(42)
+cv = adc(sensor(np.tile(c, (1000,1)), rng)).mean(axis=0)
+gain, offset = np.polyfit(c, cv, 1)
+
+
+
