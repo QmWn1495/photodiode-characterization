@@ -1,0 +1,7 @@
+ac dec 100 0.1 1000
+plot db(v(out))
+let gain_db = db(v(out))
+wrdata data/spice_ac120.txt gain_db
+tran 100u 0.6 0 100u
+plot v(out)
+wrdata data/spice_transient120.txt v(out)
